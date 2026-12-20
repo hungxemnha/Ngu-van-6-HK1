@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập &amp; Thi Thử Ngữ Văn 6 (HK1) | Minh Trí</title>
+  <style>
+    :root {
+      --primary: #6d28d9;
+      --primary-dark: #4c1d95;
+      --bg: #f5f3ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 64px;
+    }
+    header {
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(76, 29, 149, 0.25);
+    }
+    header h1 { font-size: 1.45rem; margin-bottom: 4px; }
+    header p { font-size: 0.94rem; opacity: 0.95; }
+    .topbar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .container { max-width: 1020px; margin: 16px auto; padding: 0 12px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #475569; }
+    .btn-danger { background: var(--err); }
+    .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .flashcard {
+      border: 1px solid #ddd6fe;
+      background: #faf5ff;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .flashcard h3 { font-size: 1rem; color: var(--primary-dark); margin-bottom: 6px; }
+    .flashcard .ans { display: none; font-size: 0.9rem; color: #1e293b; }
+    .flashcard.open { background: #ede9fe; border-color: var(--primary); }
+    .flashcard.open .ans { display: block; }
+    .poem-box {
+      background: #faf5ff;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 10px 0 14px;
+      white-space: pre-line;
+      font-style: italic;
+      color: #1e1b4b;
+    }
+    .q-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .q-item:last-child { border-bottom: none; }
+    .q-text { font-weight: 600; margin-bottom: 8px; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .opt-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .opt-btn.ok { background: var(--ok-bg); border-color: var(--ok); color: #14532d; font-weight: 700; }
+    .opt-btn.err { background: var(--err-bg); border-color: var(--err); color: #7f1d1d; }
+    .feedback { margin-top: 6px; font-size: 0.87rem; font-weight: 600; }
+    .feedback.ok { color: var(--ok); }
+    .feedback.err { color: var(--err); }
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      margin-top: 6px;
+      resize: vertical;
+    }
+    .guide-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--ok-bg);
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #14532d;
+    }
+    .guide-box.show { display: block; }
+    .timer-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #ede9fe;
+      border-radius: 10px;
+    }
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sub-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .de-panel { display: none; }
+    .de-panel.active { display: block; }
+    .footer-actions { text-align: center; margin-top: 16px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Ôn Tập &amp; Thi Thử Ngữ Văn 6 – Cuối Học Kì I</h1>
+  <p>Dành cho <strong>Nguyễn Hoàng Minh Trí</strong> • Đọc hiểu • Tiếng Việt • 3 Đề thi thử • Làm văn</p>
+  <div class="topbar">
+    <span class="badge" id="scoreBadge">Trắc nghiệm: 0 / 12</span>
+    <span class="badge" id="timerBadge">⏱ 45:00</span>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,0.22);" onclick="speak('Chào Minh Trí! Cùng ôn tập và thi thử môn Ngữ văn lớp 6 nhé.')">🔊 Nghe chào</button>
+    <button class="btn btn-danger btn-sm" onclick="stopSpeak()">⏹ Dừng đọc</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tabTheory', this)">I. Kiến thức trọng tâm</button>
+    <button class="tab-btn" onclick="openTab('tabQuiz', this)">II. Trắc nghiệm (12 câu)</button>
+    <button class="tab-btn" onclick="openTab('tabExam', this)">III. Thi thử Đọc – Hiểu (3 đề)</button>
+    <button class="tab-btn" onclick="openTab('tabWrite', this)">IV. Luyện Làm Văn (3 đề)</button>
+  </div>
+
+  <!-- TAB 1: THEORY -->
+  <div id="tabTheory" class="section active">
+    <div class="card">
+      <h2>Bài 3: Yêu thương và chia sẻ (Thể loại truyện)</h2>
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:8px;">Bấm vào từng thẻ để xem chi tiết đặc điểm nhân vật trong truyện kể:</p>
+      <div class="grid-cards">
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>1. Ngoại hình</h3>
+          <div class="ans">Thân hình, gương mặt, ánh mắt, làn da, mái tóc, trang phục của nhân vật.</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>2. Hành động</h3>
+          <div class="ans">Những cử chỉ, việc làm thể hiện cách ứng xử của nhân vật với bản thân và thế giới xung quanh.</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>3. Ngôn ngữ</h3>
+          <div class="ans">Lời nói nhân vật, được xây dựng theo 2 hình thức: <strong>đối thoại</strong> và <strong>độc thoại</strong>.</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>4. Thế giới nội tâm</h3>
+          <div class="ans">Những cảm xúc, tình cảm, suy nghĩ bên trong của nhân vật.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bài 4: Quê hương yêu dấu (Thể loại thơ lục bát)</h2>
+      <div class="grid-cards">
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Số tiếng, số dòng</h3>
+          <div class="ans">Gồm các cặp câu: dòng trên <strong>6 tiếng (lục)</strong>, dòng dưới <strong>8 tiếng (bát)</strong>.</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Vần</h3>
+          <div class="ans">Chữ thứ 6 dòng lục vần với chữ thứ 6 dòng bát; chữ thứ 8 dòng bát vần với chữ thứ 6 dòng lục tiếp theo.</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Nhịp</h3>
+          <div class="ans">Thường ngắt nhịp chẵn (2/2/2, 2/4, 4/4), đôi khi nhịp lẻ để nhấn mạnh cảm xúc.</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Thanh điệu</h3>
+          <div class="ans">Phối hợp bằng (B) – trắc (T): tiếng 2, 6, 8 là B; tiếng 4 là T (ở dòng bát, tiếng 6 &amp; 8 khác thanh ngang/huyền).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tiếng Việt: Cụm từ &amp; Từ đồng âm / Từ đa nghĩa</h2>
+      <div class="grid-cards">
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Cụm danh từ</h3>
+          <div class="ans">Do danh từ làm trung tâm (VD: <em>những cánh đồng lúa mênh mông</em>). Giúp miêu tả sự vật rõ ràng hơn.</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Cụm động từ</h3>
+          <div class="ans">Do động từ làm trung tâm (VD: <em>đang thong thả gặm cỏ trên đê</em>).</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Cụm tính từ</h3>
+          <div class="ans">Do tính từ làm trung tâm (VD: <em>rất xanh tươi và yên bình</em>).</div>
+        </div>
+        <div class="flashcard" onclick="this.classList.toggle('open')">
+          <h3>Từ đồng âm &amp; Từ đa nghĩa</h3>
+          <div class="ans"><strong>Đồng âm:</strong> Phát âm giống nhau nhưng nghĩa hoàn toàn khác nhau, không liên quan.<br><strong>Đa nghĩa:</strong> Có 1 nghĩa gốc và các nghĩa chuyển có mối liên hệ với nhau.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: QUIZ -->
+  <div id="tabQuiz" class="section">
+    <div class="card">
+      <h2>Trắc Nghiệm Ôn Nhanh (12 câu)</h2>
+      <div id="quizWrap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: EXAM -->
+  <div id="tabExam" class="section">
+    <div class="card">
+      <div class="timer-bar">
+        <strong>⏱ Đồng hồ thi thử (45 phút):</strong>
+        <button class="btn btn-sm" onclick="startTimer()">Bắt đầu</button>
+        <button class="btn btn-secondary btn-sm" onclick="pauseTimer()">Tạm dừng</button>
+        <button class="btn btn-danger btn-sm" onclick="resetTimer()">Đặt lại</button>
+      </div>
+      <div class="sub-tabs">
+        <button class="sub-btn active" onclick="openDe('de1', this)">Đề 1: Yêu lắm quê hương</button>
+        <button class="sub-btn" onclick="openDe('de2', this)">Đề 2: Việt Nam quê hương ta (1)</button>
+        <button class="sub-btn" onclick="openDe('de3', this)">Đề 3: Việt Nam quê hương ta (2)</button>
+      </div>
+
+      <!-- ĐỀ 1 -->
+      <div id="de1" class="de-panel active">
+        <button class="btn btn-sm" onclick="speakById('poem1')">🔊 Nghe đọc thơ Đề 1</button>
+        <div class="poem-box" id="poem1">“Em yêu câu hát ơi à
+Mồ hôi cha mẹ mặn mà sớm trưa
+Em yêu cánh võng đong đưa
+Cánh diều no gió chiều chưa muốn về
+
+Đàn trâu thong thả đường đê
+Chon von lá hát vọng về cỏ lau
+Trăng lên lốm đốm hạt sao
+Gió sông rười rượi hoa màu thiên nhiên
+
+Em đi cuối đất cùng miền
+Yêu quê yêu đất gắn liền bước chân.”
+(Hoàng Thanh Tâm)</div>
+        <div id="de1Qs"></div>
+      </div>
+
+      <!-- ĐỀ 2 -->
+      <div id="de2" class="de-panel">
+        <button class="btn btn-sm" onclick="speakById('poem2')">🔊 Nghe đọc thơ Đề 2</button>
+        <div class="poem-box" id="poem2">“Việt Nam đất nắng chan hoà
+Hoa thơm quả ngọt bốn mùa trời xanh
+Mắt đen cô gái long lanh
+Yêu ai yêu trọn tấm tình thuỷ chung
+Đất trăm nghề của trăm vùng
+Khách phương xa tới lạ lùng tìm xem
+Tay người như có phép tiên
+Trên tre lá cũng dệt nghìn bài thơ
+Nước bâng khuâng những chuyến đò
+Đêm đêm còn vọng câu hò Trương Chi...”
+(Việt Nam quê hương ta – Nguyễn Đình Thi)</div>
+        <div id="de2Qs"></div>
+      </div>
+
+      <!-- ĐỀ 3 -->
+      <div id="de3" class="de-panel">
+        <button class="btn btn-sm" onclick="speakById('poem3')">🔊 Nghe đọc thơ Đề 3</button>
+        <div class="poem-box" id="poem3">“Việt Nam đất nước ta ơi
+Mênh mông biển lúa đâu trời đẹp hơn
+Cánh cò bay lả rập rờn
+Mây mờ che đỉnh Trường Sơn sớm chiều
+Quê hương biết mấy thân yêu
+Bao nhiêu đời đã chịu nhiều thương đau
+Mặt người vất vả in sâu
+Gái trai cũng một áo nâu nhuộm bùn
+Đất nghèo nuôi những anh hùng
+Chìm trong máu lửa lại vùng đứng lên
+Đạp quân thù xuống đất đen
+Súng gươm vứt bỏ lại hiền như xưa...”
+(Việt Nam quê hương ta – Nguyễn Đình Thi)</div>
+        <div id="de3Qs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: WRITING -->
+  <div id="tabWrite" class="section">
+    <div class="card">
+      <h2>III. Làm Văn: Viết đoạn văn thể hiện cảm xúc về một bài thơ lục bát</h2>
+      <div class="sub-tabs">
+        <button class="sub-btn active" onclick="openWrite('w1', this)">Đề 1: Việt Nam quê hương ta (đoạn 2)</button>
+        <button class="sub-btn" onclick="openWrite('w2', this)">Đề 2: Yêu lắm quê hương</button>
+        <button class="sub-btn" onclick="openWrite('w3', this)">Đề 3: Việt Nam quê hương ta (đoạn 1)</button>
+      </div>
+      <div id="writeWrap"></div>
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn btn-secondary" onclick="resetAll()">🔄 Xóa tiến độ làm lại</button>
+  </div>
+</div>
+
+<script>
+  const KEY = 'nguvan6_minhtri_hk1_v1';
+  const state = { quiz: {} };
+  let secondsLeft = 45 * 60;
+  let timerId = null;
+
+  function loadState() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.quiz) state.quiz = s.quiz; } catch (e) {}
+    updateScore();
+  }
+  function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); updateScore(); }
+  function updateScore() {
+    let ok = 0;
+    quizData.forEach((q, i) => { if (state.quiz[i] === q[2]) ok++; });
+    document.getElementById('scoreBadge').textContent = `Trắc nghiệm: ${ok} / ${quizData.length}`;
+  }
+  function resetAll() { if (confirm('Xóa toàn bộ tiến độ để làm lại?')) { localStorage.removeItem(KEY); location.reload(); } }
+  function openTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function openDe(id, btn) {
+    document.querySelectorAll('.de-panel').forEach(p => p.classList.remove('active'));
+    btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'vi-VN';
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }
+  function speakById(id) { speak(document.getElementById(id).innerText); }
+  function stopSpeak() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+  function renderTimer() {
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const s = String(secondsLeft % 60).padStart(2, '0');
+    document.getElementById('timerBadge').textContent = `⏱ ${m}:${s}`;
+  }
+  function startTimer() {
+    if (timerId) return;
+    timerId = setInterval(() => {
+      if (secondsLeft > 0) { secondsLeft--; renderTimer(); }
+      else { pauseTimer(); alert('Hết giờ 45 phút! Minh Trí kiểm tra lại bài nhé.'); }
+    }, 1000);
+  }
+  function pauseTimer() { clearInterval(timerId); timerId = null; }
+  function resetTimer() { pauseTimer(); secondsLeft = 45 * 60; renderTimer(); }
+
+  const quizData = [
+    ['1. Yếu tố nào sau đây KHÔNG thuộc đặc điểm nhân vật trong truyện kể?', ['A. Ngoại hình', 'B. Hành động', 'C. Vần và nhịp', 'D. Thế giới nội tâm'], 2],
+    ['2. Ngôn ngữ nhân vật trong truyện được xây dựng theo hai hình thức nào?', ['A. Tường thuật và biểu cảm', 'B. Đối thoại và độc thoại', 'C. So sánh và nhân hóa', 'D. Miêu tả và nghị luận'], 1],
+    ['3. Thể thơ lục bát có quy luật số tiếng mỗi cặp dòng là:', ['A. 5 tiếng – 7 tiếng', 'B. 6 tiếng – 8 tiếng', 'C. 7 tiếng – 7 tiếng', 'D. 4 tiếng – 4 tiếng'], 1],
+    ['4. Trong câu thơ lục bát, chữ thứ 6 của dòng lục hiệp vần với chữ thứ mấy của dòng bát?', ['A. Chữ thứ 4', 'B. Chữ thứ 6', 'C. Chữ thứ 7', 'D. Chữ thứ 8'], 1],
+    ['5. Hai bài thơ “Yêu lắm quê hương” và “Việt Nam quê hương ta” đều thuộc thể thơ nào?', ['A. Tự do', 'B. Bốn chữ', 'C. Lục bát', 'D. Năm chữ'], 2],
+    ['6. Cụm từ “đàn trâu thong thả” có trung tâm là gì?', ['A. Cụm danh từ (“đàn trâu”)', 'B. Cụm động từ', 'C. Cụm tính từ', 'D. Số từ'], 0],
+    ['7. Từ “biển” trong “Mênh mông biển lúa đâu trời đẹp hơn” được dùng theo nghĩa nào?', ['A. Nghĩa gốc', 'B. Nghĩa chuyển', 'C. Từ đồng âm', 'D. Từ mượn'], 1],
+    ['8. Từ “mắt” trong “Mắt đen cô gái long lanh” được dùng theo nghĩa nào?', ['A. Nghĩa gốc', 'B. Nghĩa chuyển', 'C. Từ láy', 'D. Từ ghép'], 0],
+    ['9. Từ “đường” trong “Đàn trâu thong thả đường đê” được dùng theo nghĩa nào?', ['A. Nghĩa gốc (lối đi)', 'B. Nghĩa chuyển (đường ăn)', 'C. Từ đồng âm', 'D. Từ mượn'], 0],
+    ['10. Khác nhau giữa từ đồng âm và từ đa nghĩa là gì?', ['A. Từ đồng âm không có mối liên hệ về nghĩa', 'B. Từ đa nghĩa viết khác nhau', 'C. Từ đồng âm chỉ có 1 nghĩa', 'D. Không có khác biệt'], 0],
+    ['11. “Việt Nam quê hương ta” là sáng tác của nhà thơ nào?', ['A. Hoàng Thanh Tâm', 'B. Nguyễn Đình Thi', 'C. Tố Hữu', 'D. Xuân Quỳnh'], 1],
+    ['12. Yêu cầu phần Làm văn trong đề cương là:', ['A. Kể lại một câu chuyện cổ tích', 'B. Viết đoạn văn thể hiện cảm xúc về một bài thơ lục bát', 'C. Tả một cảnh đẹp', 'D. Viết thư cho bạn'], 1]
+  ];
+
+  function renderQuiz() {
+    const wrap = document.getElementById('quizWrap');
+    wrap.innerHTML = '';
+    quizData.forEach(([q, opts, ans], i) => {
+      const picked = state.quiz[i];
+      const div = document.createElement('div');
+      div.className = 'q-item';
+      div.innerHTML = `<div class="q-text">${q} <button class="btn btn-sm" onclick="speak('${q.replace(/'/g, '')}')">🔊</button></div>`;
+      const oDiv = document.createElement('div');
+      oDiv.className = 'opts';
+      opts.forEach((o, oi) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = o;
+        if (picked !== undefined) {
+          if (oi === ans) b.classList.add('ok');
+          else if (oi === picked) b.classList.add('err');
+        }
+        b.onclick = () => { state.quiz[i] = oi; saveState(); renderQuiz(); };
+        oDiv.appendChild(b);
+      });
+      div.appendChild(oDiv);
+      if (picked !== undefined) {
+        const fb = document.createElement('div');
+        fb.className = 'feedback ' + (picked === ans ? 'ok' : 'err');
+        fb.textContent = picked === ans ? '✅ Chính xác!' : `❌ Đáp án đúng: ${opts[ans]}`;
+        div.appendChild(fb);
+      }
+      wrap.appendChild(div);
+    });
+  }
+
+  const de1Data = [
+    ['Câu 1. Đoạn thơ trên được viết theo thể thơ nào? Tìm hai hình ảnh gợi lên vẻ đẹp thanh bình của làng quê?', 'Thể thơ: <strong>Lục bát</strong>. Hai hình ảnh gợi vẻ đẹp thanh bình: <em>cánh võng đong đưa, cánh diều no gió, đàn trâu thong thả đường đê, trăng lên lốm đốm hạt sao, gió sông rười rượi...</em> (chọn 2 hình ảnh bất kì).'],
+    ['Câu 2. Nhân vật trữ tình “em” bày tỏ tình yêu đối với những hình ảnh và âm thanh nào của quê hương?', 'Âm thanh: <em>câu hát ơi à, lá hát vọng về cỏ lau</em>. Hình ảnh: <em>mồ hôi cha mẹ, cánh võng đong đưa, cánh diều no gió, đàn trâu đường đê, trăng lên, hạt sao, gió sông, hoa màu thiên nhiên</em>.'],
+    ['Câu 3. Trong câu “Đàn trâu thong thả đường đê”, từ “đường” dùng với nghĩa gốc hay nghĩa chuyển? Cách dùng từ ấy giúp hình dung cảnh làng quê như thế nào?', 'Từ “đường” dùng với <strong>nghĩa gốc</strong> (lối đi). Giúp hình dung con đường đê làng quê thân thuộc, rộng rãi, yên bình gắn với đàn trâu thong thả trở về lúc chiều buông.'],
+    ['Câu 4. Nêu 4 hành động cụ thể em cần làm để thể hiện tình yêu quê hương và góp phần xây dựng quê hương ngày càng giàu đẹp.', 'Gợi ý: (1) Chăm ngoan, học giỏi; (2) Giữ gìn vệ sinh môi trường, không xả rác bừa bãi; (3) Trồng và chăm sóc cây xanh; (4) Kính trọng ông bà, cha mẹ, thầy cô và giữ gìn truyền thống quê hương.']
+  ];
+
+  const de2Data = [
+    ['Câu 1. Xác định thể thơ và chỉ ra hình ảnh, âm thanh trong 2 dòng thơ cuối.', 'Thể thơ: <strong>Lục bát</strong>. Hình ảnh: <em>nước bâng khuâng, những chuyến đò</em>. Âm thanh: <em>câu hò Trương Chi</em> vọng lên đêm đêm.'],
+    ['Câu 2. Qua 2 câu thơ “Mắt đen cô gái long lanh / Yêu ai yêu trọn tấm tình thuỷ chung”, tác giả ca ngợi phẩm chất gì?', 'Ca ngợi vẻ đẹp dịu dàng, tươi sáng và đặc biệt là <strong>lòng thủy chung, son sắt</strong> của con người Việt Nam.'],
+    ['Câu 3. Từ “mắt” trong “Mắt đen cô gái long lanh” dùng với nghĩa gốc hay nghĩa chuyển? Giúp hình dung vẻ đẹp như thế nào?', 'Từ “mắt” dùng với <strong>nghĩa gốc</strong> (cơ quan thị giác). Gợi hình dung đôi mắt đen sáng trong, dịu dàng, giàu sức sống của người con gái Việt Nam.'],
+    ['Câu 4. Thế hệ trẻ ngày nay cần làm gì để giữ gìn và phát huy giá trị truyền thống dân tộc? (3–5 câu)', 'Gợi ý: Học tập và tìm hiểu lịch sử, văn hóa dân tộc; trân trọng các làng nghề truyền thống; sống nhân ái, thủy chung; giới thiệu vẻ đẹp Việt Nam đến bạn bè quốc tế bằng những việc làm thiết thực hằng ngày.']
+  ];
+
+  const de3Data = [
+    ['Câu 1. Xác định thể thơ và chỉ ra những hình ảnh thiên nhiên đặc trưng trong 4 câu thơ đầu.', 'Thể thơ: <strong>Lục bát</strong>. Hình ảnh thiên nhiên: <em>mênh mông biển lúa, cánh cò bay lả rập rờn, mây mờ che đỉnh Trường Sơn</em>.'],
+    ['Câu 2. Những câu thơ nào cho thấy cuộc sống gian khổ, nhiều đau thương, vất vả của người dân Việt Nam?', '“<em>Bao nhiêu đời đã chịu nhiều thương đau / Mặt người vất vả in sâu / Gái trai cũng một áo nâu nhuộm bùn</em>”.'],
+    ['Câu 3. Từ “biển” trong “Mênh mông biển lúa đâu trời đẹp hơn” dùng với nghĩa gốc hay nghĩa chuyển? Giúp hình dung cánh đồng lúa như thế nào?', 'Từ “biển” dùng với <strong>nghĩa chuyển</strong>. Giúp hình dung cánh đồng lúa trải dài rộng lớn, bát ngát như mặt biển, gợi vẻ đẹp trù phú, bình yên của quê hương.'],
+    ['Câu 4. Viết đoạn văn ngắn (5–7 câu) trình bày việc làm cụ thể thể hiện lòng yêu nước và trân trọng hòa bình hôm nay.', 'Gợi ý: Nêu ý nghĩa của hòa bình -> kể việc làm cụ thể của học sinh (chăm học, rèn luyện đạo đức, chấp hành pháp luật, giúp đỡ mọi người, bảo vệ môi trường, biết ơn các thế hệ đi trước).']
+  ];
+
+  function renderDe(containerId, items, prefix) {
+    const wrap = document.getElementById(containerId);
+    wrap.innerHTML = '';
+    items.forEach(([q, guide], i) => {
+      const gid = `${prefix}_g_${i}`;
+      const div = document.createElement('div');
+      div.className = 'q-item';
+      div.innerHTML = `
+        <div class="q-text">${q}</div>
+        <textarea placeholder="Con tự gõ câu trả lời của mình vào đây..."></textarea>
+        <div style="margin-top:6px;">
+          <button class="btn btn-sm" onclick="document.getElementById('${gid}').classList.toggle('show')">👁 Xem gợi ý chấm điểm</button>
+        </div>
+        <div class="guide-box" id="${gid}">${guide}</div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  const writeData = {
+    w1: {
+      title: 'Đề 1: Viết đoạn văn thể hiện cảm xúc qua đoạn thơ “Việt Nam quê hương ta” (Mênh mông biển lúa... hiền như xưa)',
+      outline: '• Mở đoạn: Giới thiệu tác giả Nguyễn Đình Thi, đoạn thơ và cảm xúc chung (tự hào, xúc động).<br>• Thân đoạn: Vẻ đẹp thiên nhiên hùng vĩ, trù phú (biển lúa, cánh cò, Trường Sơn) -> sự vất vả, kiên cường, anh hùng của nhân dân trong chiến tranh và tấm lòng hiền hòa khi hòa bình.<br>• Kết đoạn: Khẳng định tình yêu quê hương và lời hứa học tập tốt.',
+      sample: 'Đoạn thơ trích trong bài “Việt Nam quê hương ta” của nhà thơ Nguyễn Đình Thi đã để lại trong em nhiều cảm xúc tự hào và xúc động sâu sắc. Ngay từ những dòng đầu tiên, thiên nhiên Việt Nam hiện ra thật rộng lớn và thơ mộng qua hình ảnh biển lúa mênh mông, cánh cò bay lả và mây mờ che đỉnh Trường Sơn. Thế nhưng, đằng sau vẻ đẹp ấy là bao thế hệ cha ông đã trải qua vất vả, thương đau với chiếc áo nâu nhuộm bùn. Em càng khâm phục hơn tinh thần quật cường của dân tộc khi đất nước chìm trong máu lửa vẫn vùng đứng lên chiến thắng quân thù, rồi lại trở về hiền hòa như xưa. Đọc đoạn thơ, em càng thêm biết ơn sự hi sinh của các thế hệ đi trước và tự nhủ phải chăm ngoan, học giỏi để góp phần xây dựng quê hương Việt Nam ngày càng giàu đẹp.'
+    },
+    w2: {
+      title: 'Đề 2: Viết đoạn văn thể hiện cảm xúc qua bài thơ “Yêu lắm quê hương” (Hoàng Thanh Tâm)',
+      outline: '• Mở đoạn: Giới thiệu tác giả Hoàng Thanh Tâm, thể thơ lục bát và tình cảm yêu mến quê hương.<br>• Thân đoạn: Tình yêu quê qua âm thanh, hình ảnh tuổi thơ (câu hát ơi à, cánh võng, cánh diều, đàn trâu đường đê, trăng sao, gió sông) -> tình quê gắn bó bền chặt dù đi đâu xa.<br>• Kết đoạn: Cảm nhận của bản thân và ý thức trân trọng, giữ gìn quê hương.',
+      sample: 'Bài thơ lục bát “Yêu lắm quê hương” của Hoàng Thanh Tâm đã gợi lên trong em những cảm xúc dịu dàng và ấm áp về làng quê Việt Nam. Với giọng thơ nhẹ nhàng, thân thuộc, tác giả đưa người đọc trở về với câu hát ru, giọt mồ hôi của cha mẹ, cánh võng đong đưa và cánh diều no gió mỗi buổi chiều. Khung cảnh thiên nhiên hiện ra thật thanh bình qua đàn trâu thong thả trên đường đê, ánh trăng lốm đốm sao trời và làn gió sông mát rượi. Qua từng hình ảnh bình dị ấy, em cảm nhận được tình yêu quê hương tha thiết, sâu nặng của nhân vật “em” – dù đi cuối đất cùng miền vẫn luôn gắn bó với quê nhà. Bài thơ giúp em thêm trân trọng những vẻ đẹp giản dị xung quanh và biết yêu thương, giữ gìn quê hương của mình.'
+    },
+    w3: {
+      title: 'Đề 3: Viết đoạn văn thể hiện cảm xúc qua đoạn thơ “Việt Nam quê hương ta” (Việt Nam đất nắng chan hoà... Trương Chi)',
+      outline: '• Mở đoạn: Giới thiệu tác giả Nguyễn Đình Thi và cảm xúc yêu mến, tự hào.<br>• Thân đoạn: Thiên nhiên bốn mùa tươi đẹp (nắng chan hòa, hoa thơm quả ngọt, trời xanh) -> con người Việt Nam thủy chung, khéo léo (“đất trăm nghề”, “tay người như có phép tiên”) -> chiều sâu văn hóa qua chuyến đò, câu hò Trương Chi.<br>• Kết đoạn: Khẳng định trách nhiệm giữ gìn bản sắc quê hương.',
+      sample: 'Đoạn thơ “Việt Nam quê hương ta” của nhà thơ Nguyễn Đình Thi mang đến cho em niềm tự hào sâu sắc về vẻ đẹp của đất nước và con người Việt Nam. Trước hết, thiên nhiên hiện lên thật tươi đẹp và trù phú với nắng chan hòa, hoa thơm quả ngọt và bầu trời xanh bốn mùa. Không chỉ có cảnh đẹp, con người Việt Nam còn đáng quý biết bao bởi vẻ đẹp dịu dàng, lòng thủy chung và đôi bàn tay tài hoa ở “đất trăm nghề”. Em đặc biệt ấn tượng với hai câu thơ cuối gợi không khí làng quê sâu lắng, nơi đêm đêm còn vang vọng câu hò Trương Chi bên những chuyến đò. Đoạn thơ khiến em càng thêm yêu mến, tự hào về bản sắc văn hóa dân tộc và muốn góp phần gìn giữ những giá trị tốt đẹp ấy.'
+    }
+  };
+
+  function openWrite(key, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const d = writeData[key];
+    document.getElementById('writeWrap').innerHTML = `
+      <div class="q-text">${d.title}</div>
+      <div class="guide-box show" style="background:#faf5ff;border-color:#ddd6fe;color:#1e1b4b;margin-bottom:10px;">
+        <strong>Dàn ý gợi ý:</strong><br>${d.outline}
+      </div>
+      <textarea id="writeArea" placeholder="Con tập viết đoạn văn tại đây..." oninput="countText()"></textarea>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;" id="countInfo">Số từ: 0 | Số câu: 0</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="document.getElementById('sampleBox').classList.toggle('show')">📖 Xem đoạn văn mẫu</button>
+        <button class="btn btn-secondary btn-sm" onclick="speak(\`${d.sample}\`)">🔊 Nghe đoạn văn mẫu</button>
+      </div>
+      <div class="guide-box" id="sampleBox"><strong>Đoạn văn mẫu tham khảo:</strong><br>${d.sample}</div>
+    `;
+  }
+  function countText() {
+    const val = (document.getElementById('writeArea')?.value || '').trim();
+    const words = val ? val.split(/\s+/).length : 0;
+    const sents = val ? val.split(/[.!?]+/).filter(x => x.trim().length > 0).length : 0;
+    document.getElementById('countInfo').textContent = `Số từ: ${words} | Số câu: ${sents}`;
+  }
+
+  loadState();
+  renderTimer();
+  renderQuiz();
+  renderDe('de1Qs', de1Data, 'd1');
+  renderDe('de2Qs', de2Data, 'd2');
+  renderDe('de3Qs', de3Data, 'd3');
+  openWrite('w1');
+</script>
+</body>
+</html>
+
